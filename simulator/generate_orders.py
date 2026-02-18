@@ -1,24 +1,25 @@
 import json
 import random
 import time
-from datetime import datetime
+from datetime import datetime, UTC
 from faker import Faker
 from kafka import KafkaProducer
 
 fake = Faker()
 
 # Azure Event Hub credentials
-BOOTSTRAP_SERVERS = '<<namespace_host_name>>:9093'
-EVENT_HUB_CONNECTION_STRING = '<<namespace_connection_string>>'
-EVENT_HUB_NAME = '<<event_hub_name>>'
+BOOTSTRAP_SERVERS = ''
+EVENT_HUB_CONNECTION_STRING = ''
+EVENT_HUB_NAME = 'orders'
 
 producer = KafkaProducer(
     bootstrap_servers=BOOTSTRAP_SERVERS,
-    security_protocol='SASL_SSL',
-    sasl_mechanism='PLAIN',
-    sasl_plain_username='$ConnectionString',
+    security_protocol="SASL_SSL",
+    sasl_mechanism="PLAIN",
+    sasl_plain_username="$ConnectionString",
     sasl_plain_password=EVENT_HUB_CONNECTION_STRING,
-    value_serializer=lambda v: json.dumps(v).encode('utf-8')
+    value_serializer=lambda v: json.dumps(v).encode("utf-8"),
+    api_version=(1, 0, 0)
 )
 
 categories = ['Electronics', 'Books', 'Clothing', 'Home Decor', 'Toys']
@@ -38,7 +39,7 @@ def generate_order():
     
     return {
         "order_id": fake.uuid4(),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "customer_id": fake.uuid4(),
         "product_id": fake.uuid4(),
         "category": category,
